@@ -5,7 +5,7 @@ plugins {
     id("java")
     id("maven-publish")
     id("application")
-    // Обновлено до версии, совместимой с Gradle 9.x
+    // Совместима с Gradle 9.x
     id("com.gradleup.shadow") version "9.6.1"
 }
 
@@ -28,6 +28,7 @@ repositories {
 dependencies {
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test {
