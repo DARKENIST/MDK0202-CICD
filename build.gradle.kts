@@ -36,7 +36,7 @@ tasks.test {
 }
 
 tasks.named<ShadowJar>("shadowJar") {
-    archiveBaseName.set("todo-app-pr-HK")
+    archiveBaseName.set("todo-app")
     archiveClassifier.set("")
     archiveVersion.set(project.version.toString())
     mergeServiceFiles()
