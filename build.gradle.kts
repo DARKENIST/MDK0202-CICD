@@ -66,7 +66,7 @@ publishing {
     publications {
         create<MavenPublication>("mavenJava") {
             groupId = "org.example"
-            artifactId = "MDK0202-CICD"
+            artifactId = "mdk0202-cicd"
             version = project.version.toString()
 
             artifact(tasks.named("shadowJar")) {
