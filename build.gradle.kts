@@ -5,7 +5,8 @@ plugins {
     id("java")
     id("maven-publish")
     id("application")
-    id("com.gradleup.shadow") version "8.3.6"
+    // Обновлено до версии, совместимой с Gradle 9.x
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 group = "org.example"
