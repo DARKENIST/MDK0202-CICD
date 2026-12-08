@@ -7,7 +7,7 @@ public class TodoApp {
     public static void main(String[] args) {
         TodoList list = new TodoList();
         Scanner scanner = new Scanner(System.in);
-        System.out.println("Simple Todo CLI. Commands: add <task>, remove <index>, list, exit");
+        System.out.println("Simple Todo CLI. Commands: add, remove, list, clear, done, search, exit");
 
         while (true) {
             System.out.print("> ");
@@ -40,8 +40,39 @@ public class TodoApp {
                         System.out.println("Usage: remove <index>");
                     }
                     break;
+                case "done":
+                    if (parts.length > 1) {
+                        try {
+                            int idx = Integer.parseInt(parts[1]);
+                            if (list.done(idx)) System.out.println("Marked as done.");
+                            else System.out.println("Index out of range.");
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid index.");
+                        }
+                    } else {
+                        System.out.println("Usage: done <index>");
+                    }
+                    break;
+                case "clear":
+                    list.clear();
+                    System.out.println("All tasks cleared.");
+                    break;
+                case "search":
+                    if (parts.length > 1) {
+                        List<TodoItem> found = list.search(parts[1]);
+                        if (found.isEmpty()) {
+                            System.out.println("(no matches)");
+                        } else {
+                            for (TodoItem item : found) {
+                                System.out.println(item);
+                            }
+                        }
+                    } else {
+                        System.out.println("Usage: search <string>");
+                    }
+                    break;
                 case "list":
-                    List<String> all = list.getAll();
+                    List<TodoItem> all = list.getAll();
                     for (int i = 0; i < all.size(); i++) {
                         System.out.printf("%d: %s%n", i, all.get(i));
                     }
@@ -52,7 +83,7 @@ public class TodoApp {
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Unknown command. Commands: add, remove, list, exit");
+                    System.out.println("Unknown command. Commands: add, remove, list, clear, done, search, exit");
             }
         }
     }
