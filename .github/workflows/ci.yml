@@ -73,6 +73,6 @@ jobs:
           body: Automated release for version ${{ steps.get_version.outputs.VERSION }}
           draft: false
           prerelease: false
-          files: build/libs/todo-app-pr-HK-${{ steps.get_version.outputs.VERSION }}.jar
+          files: build/libs/*.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
