@@ -4,6 +4,15 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+    types: [closed]
+
+# Гарантирует, что одновременно не выполняются два релизных запуска
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
 
 jobs:
   build-and-release:
@@ -11,6 +20,7 @@ jobs:
 
     permissions:
       contents: write
+      packages: write
 
     steps:
       - name: Checkout
@@ -39,31 +49,30 @@ jobs:
         id: get_version
         run: |
           VERSION=$(grep '^version=' gradle.properties | cut -d'=' -f2)
-          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build (run tests and create fat JAR)
         run: ./gradlew --no-daemon clean build
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_23_X64 || '' }}
 
-      - name: Create GitHub Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: Publish to GitHub Packages
+        if: |
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+        run: ./gradlew --no-daemon publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create Release and Upload Asset
+        if: |
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.get_version.outputs.VERSION }}
-          release_name: Release v${{ steps.get_version.outputs.VERSION }}
+          name: Release v${{ steps.get_version.outputs.VERSION }}
           body: Automated release for version ${{ steps.get_version.outputs.VERSION }}
           draft: false
           prerelease: false
-
-      - name: Upload artifact to Release
-        uses: actions/upload-release-asset@v1
+          files: build/libs/todo-app-pr-HK-${{ steps.get_version.outputs.VERSION }}.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: build/libs/todo-app-pr-HK-${{ steps.get_version.outputs.VERSION }}.jar
-          asset_name: todo-app-pr-HK-${{ steps.get_version.outputs.VERSION }}.jar
-          asset_content_type: application/java-archive
